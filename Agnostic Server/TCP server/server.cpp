@@ -5,11 +5,14 @@
 #include <unistd.h>
 #include <cerrno>
 #include <thread>
-
+#include <mutex>
+#include <condition_variable>
 using namespace std;
 #define MAX_BLOCK 1
-
-
+queue<int> task_queue;
+mutex queue_mutex;
+condition_variable cv;
+vector<thread>workers;
 void send_logic(int client_socket,const char* rep)
 {
   const char* reply=rep;
@@ -26,7 +29,7 @@ void  handle_client(int client_socket)
   buffer[bytes_received]='\0';
   if(!strcmp(buffer,"Bon Voyage..\n"))
   break;
-  cout<<buffer<<'\b';
+  cout<<buffer<<endl;
 //   send_logic(client_socket,"Thanks for contacting..");
   //threads own the socket so each thread has to close it as well..
   }
@@ -34,7 +37,18 @@ void  handle_client(int client_socket)
   cout<<"Client disonnected"<<endl;
 }
 
-
+void worker_thread()
+{
+  while(true)
+  {
+   unique_lock<mutex>lock(queue_mutex); 
+   cv.wait(lock,[](){return !task_queue.empty();});
+   int client_socket=task_queue.front();
+   task_queue.pop();
+   lock.unlock();
+   handle_client(client_socket);
+  }  
+}
 
 int main()
 {
@@ -47,15 +61,22 @@ int main()
  cout<<bind(server_socket,(sockaddr*)(&server_address),sizeof(server_address))<<endl;
  cout<< listen(server_socket,10)<<endl;
  cout<<"Server listening on port 8080\n"<<endl;
+ //so that only accept is given to threads..
+ for(int i=0;i<4;i+=1)
+ workers.emplace_back(worker_thread);
  while(true)
  {
    sockaddr_in client_address;
    socklen_t client_address_size=sizeof(client_address);
    int client_socket=accept(server_socket,(sockaddr*)&client_address,&client_address_size); 
-   cout<<"Client Connected"<<endl;
-   std::thread worker(handle_client,client_socket); 
-   worker.detach();//This thread manages itself dont wait for it
-   //worker.join() to wait for this thread to complete
+   {
+    cout<<"Client Connected"<<endl;
+    {
+        std::lock_guard<std::mutex> lock(queue_mutex);
+        task_queue.push(client_socket);
+    }
+    cv.notify_one();
+   }
  }
  close(server_socket);
  return 0;
