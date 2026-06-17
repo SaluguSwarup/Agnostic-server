@@ -4,6 +4,8 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <cerrno>
+#include <thread>
+
 using namespace std;
 #define MAX_BLOCK 1
 
@@ -14,17 +16,22 @@ void send_logic(int client_socket,const char* rep)
   int bytes_sent=send(client_socket,reply,strlen(reply),0);  
 }
 
-int  receive_logic(int client_socket)
+void  handle_client(int client_socket)
 {
-  char buffer[4096];
+
+  while(true)
+  {  
+  char buffer[100];
   int bytes_received=recv(client_socket,buffer,sizeof(buffer)-1,0);
   buffer[bytes_received]='\0';
   if(!strcmp(buffer,"Bon Voyage..\n"))
-  return 0;
-  for(auto x: buffer)
-  cout<<x<<" ";
-  send_logic(client_socket,"Thanks for contacting..");
-  return 1;
+  break;
+  cout<<buffer<<'\b';
+//   send_logic(client_socket,"Thanks for contacting..");
+  //threads own the socket so each thread has to close it as well..
+  }
+  close(client_socket);
+  cout<<"Client disonnected"<<endl;
 }
 
 
@@ -46,15 +53,9 @@ int main()
    socklen_t client_address_size=sizeof(client_address);
    int client_socket=accept(server_socket,(sockaddr*)&client_address,&client_address_size); 
    cout<<"Client Connected"<<endl;
-   while(true)
-   {
-   if(receive_logic(client_socket)) 
-   send_logic(client_socket,"Thanks for connecting\n");
-   else
-   break;
-   }
-   //close(client_socket);
-   //cout<<"Client disonnected"<<endl;
+   std::thread worker(handle_client,client_socket); 
+   worker.detach();//This thread manages itself dont wait for it
+   //worker.join() to wait for this thread to complete
  }
  close(server_socket);
  return 0;
