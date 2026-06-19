@@ -1,23 +1,247 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Hare Krishna</title>
-    <link rel="stylesheet" href="/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sleeping Owl</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:black;
+
+    transition:background 2s ease;
+
+    cursor:pointer;
+}
+
+body.awake{
+    background:white;
+}
+
+.owl{
+    position:relative;
+
+    width:500px;
+    height:250px;
+}
+
+.eye{
+    position:absolute;
+
+    width:160px;
+    height:110px;
+
+    border:8px solid white;
+
+    border-radius:
+        80% 80%
+        60% 60% /
+        100% 100%
+        60% 60%;
+
+    overflow:hidden;
+
+    transition:
+        border-color 2s ease;
+}
+
+body.awake .eye{
+    border-color:black;
+}
+
+.left-eye{
+    left:40px;
+    top:70px;
+}
+
+.right-eye{
+    right:40px;
+    top:70px;
+}
+
+.lid{
+    position:absolute;
+
+    inset:0;
+
+    background:black;
+
+    transition:
+        transform 1.2s ease,
+        background 2s ease;
+}
+
+body.awake .lid{
+    transform:translateY(-100%);
+    background:white;
+}
+
+.pupil{
+    position:absolute;
+
+    width:34px;
+    height:34px;
+
+    border-radius:50%;
+
+    background:white;
+
+    left:50%;
+    top:50%;
+
+    transform:
+        translate(-50%,-50%)
+        scale(0.15);
+
+    transition:
+        transform 1s ease,
+        background 2s ease;
+}
+
+body.awake .pupil{
+    background:black;
+}
+
+.beak{
+    position:absolute;
+
+    left:50%;
+    top:150px;
+
+    transform:translateX(-50%);
+
+    width:0;
+    height:0;
+
+    border-left:20px solid transparent;
+    border-right:20px solid transparent;
+    border-top:30px solid white;
+
+    transition:
+        border-top-color 2s ease;
+}
+
+body.awake .beak{
+    border-top-color:black;
+}
+</style>
 </head>
+
 <body>
-    <div class="container">
-        <meta charset="UTF-8">
-        <div class="symbol">🕉️ 🕉️</div>
-        <h1>HARE KRISHNA</h1>
-        <div class="symbol">🕉️ 🕉️</div>
 
-        <button id="btn">
-            Click Me
-        </button>
+<div class="owl">
 
-        <p id="message"></p>
+    <div class="eye left-eye">
+        <div class="pupil"></div>
+        <div class="lid"></div>
     </div>
 
-    <script src="/app.js"></script>
+    <div class="eye right-eye">
+        <div class="pupil"></div>
+        <div class="lid"></div>
+    </div>
+
+    <div class="beak"></div>
+
+</div>
+
+<script>
+
+let awake = false;
+
+const pupils =
+    document.querySelectorAll(".pupil");
+
+document.body.addEventListener(
+    "click",
+    () =>
+    {
+        awake = !awake;
+
+        document.body.classList.toggle(
+            "awake"
+        );
+
+        if(!awake)
+        {
+            pupils.forEach(
+                pupil =>
+                {
+                    pupil.style.transform =
+                        "translate(-50%,-50%) scale(0.15)";
+                }
+            );
+        }
+    }
+);
+
+document.addEventListener(
+    "mousemove",
+    (e) =>
+    {
+        if(!awake)
+            return;
+
+        pupils.forEach(
+            pupil =>
+            {
+                const eye =
+                    pupil.parentElement;
+
+                const rect =
+                    eye.getBoundingClientRect();
+
+                const cx =
+                    rect.left +
+                    rect.width / 2;
+
+                const cy =
+                    rect.top +
+                    rect.height / 2;
+
+                const dx =
+                    e.clientX - cx;
+
+                const dy =
+                    e.clientY - cy;
+
+                const angle =
+                    Math.atan2(
+                        dy,
+                        dx
+                    );
+
+                const r = 25;
+
+                const px =
+                    Math.cos(angle) * r;
+
+                const py =
+                    Math.sin(angle) * r;
+
+                pupil.style.transform =
+                    `translate(calc(-50% + ${px}px), calc(-50% + ${py}px)) scale(1)`;
+            }
+        );
+    }
+);
+
+</script>
+
 </body>
 </html>
