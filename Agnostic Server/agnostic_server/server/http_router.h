@@ -12,19 +12,22 @@ struct HTTPMethodHash
     }
 };
 
+
+struct RouteInfo
+{
+    string script;
+    string handler;
+};
+
 void add_route(
     HTTP_METHOD method,
     const string& path,
     Handler handler
 );
 
-Handler get_handler(
+RouteInfo* get_route(
     HTTP_METHOD method,
     const string& path
-);
-
-HTTPResponse route_request(
-    const HTTPRequest& request
 );
 
 void init_routes();

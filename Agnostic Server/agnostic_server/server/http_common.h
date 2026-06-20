@@ -62,3 +62,6 @@ struct HTTPResponse
 
 using Handler =
     HTTPResponse(*)(const HTTPRequest&);
+
+void init_droutes();
+void init_sroutes();    

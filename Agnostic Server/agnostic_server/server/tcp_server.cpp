@@ -62,17 +62,19 @@ void worker_thread()
 
 int main()
 {
-  init_routes();
+  init_sroutes();
+  init_droutes();
   int server_socket = socket(AF_INET, SOCK_STREAM, 0);
   sockaddr_in server_address;
   memset(&server_address, 0, sizeof(server_address));
   server_address.sin_family = AF_INET;
   server_address.sin_addr.s_addr = INADDR_ANY;
   server_address.sin_port = htons(8080);
-  cout << bind(server_socket, (sockaddr *)(&server_address), sizeof(server_address)) << endl;
-  cout << listen(server_socket, 10) << endl;
-  cout << "Server listening on port 8080\n"
-       << endl;
+  bind(server_socket, (sockaddr *)(&server_address), sizeof(server_address));
+  listen(server_socket, 10);
+  // cout <<  << endl;
+  // cout << "Server listening on port 8080\n"
+  //      << endl;
   // so that only accept is given to threads..
   for (int i = 0; i < 4; i += 1)
     workers.emplace_back(worker_thread);

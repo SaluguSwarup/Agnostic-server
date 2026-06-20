@@ -16,7 +16,7 @@ bool file_auth(const string& file_path)
 
 
 
-string read_file(const string& file_path)
+string readfile(const string& file_path)
 {
  ifstream file(file_path);
  stringstream ss;
@@ -57,7 +57,7 @@ HTTPResponse serve_static_file(const HTTPRequest& request)
   {
     R.status=HTTP_STATUS::OK;
     R.headers={{"Content-Type",get_content_type(file_path)}};
-    R.body=read_file(file_path);
+    R.body=readfile(file_path);
   }
   return R;  
 }

@@ -3,4 +3,10 @@
 #include "http_router.h"
 #include "http_serializer.h"
 #include "static_files.h"
-HTTPResponse process_request(const HTTPRequest& request);
+#include "js_runtime.h"
+
+
+extern JSEngine js;
+
+HTTPResponse process_request(
+    const HTTPRequest& request);
