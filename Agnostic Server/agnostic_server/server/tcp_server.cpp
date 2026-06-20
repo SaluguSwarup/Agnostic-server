@@ -8,11 +8,7 @@
 #include <mutex>
 #include <condition_variable>
 // #include "http_common.h"
-#include "http_parser.h"
-#include "http_router.h"
-#include "http_serializer.h"
-#include "static_files.h"
-
+#include "interaction.h"
 using namespace std;
 #define MAX_BLOCK 1
 queue<int> task_queue;
@@ -39,11 +35,7 @@ void handle_client(int client_socket)
 
   buffer[bytes_received] = '\0';
   HTTPRequest request =parse_http_request(buffer);
-  HTTPResponse response = serve_static_file(request);
-  if (response.status == HTTP_STATUS::NOT_FOUND)
-  {
-    response = route_request(request);
-  }
+  HTTPResponse response =process_request(request);
   string raw_response = serialize_response(response);
   send(
       client_socket,
