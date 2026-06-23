@@ -6,7 +6,6 @@
 #include "js_runtime.h"
 
 
-extern JSEngine js;
 
 HTTPResponse process_request(
     const HTTPRequest& request);
